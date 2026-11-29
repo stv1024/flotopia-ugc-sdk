@@ -319,6 +319,9 @@ A material is one of:
   `const int`), `++`/`--`/`+= const`, the counter not changed in the body. No `while`, no `do`.
   All the runs of all loop bodies together, an invocation: at most 1 024 (a loop of 32 in a loop of 32:
   32 + 1 024, too many). A loop in a function counts each time the function is called.
+- No `discard` inside a loop body, or in a function a loop body calls (a loop calling `f`, `f` calling `g`,
+  `g` discarding: rejected). Apple's GPU (M5, M6) locks up, the whole GPU restarts and the page loses WebGL.
+  Instead note it in the loop and discard once after it: `bool out = false; for (…) out = out || inside; if (out) discard;`.
 - Preprocessor: only `#define NAME <number>` and `#include <packing>`. No macros with arguments, no `#if`.
 - Uniforms: only the ones in `uniforms` and the host's groups. Declare yours in the source as well
   (`uniform vec4 uFlesh;`), with the type `uniforms` gives; do not declare the host's. At most 32 uniforms
